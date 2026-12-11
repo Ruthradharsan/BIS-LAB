@@ -1,0 +1,59 @@
+import random
+
+def f(x):
+    return x * x
+
+N = 20
+W = 0.6
+LMAX = 3
+MU = 5
+CMAX = 2.0
+ITER = 100
+
+# Initialize particles
+x = [random.uniform(-10, 10) for _ in range(N)]
+v = [random.uniform(-1, 1) for _ in range(N)]
+pbest = x[:]
+level = [0] * N
+stall = [0] * N
+
+gbest = min(pbest, key=f)
+
+for t in range(ITER):
+    for i in range(N):
+
+        c = CMAX - 0.2 * level[i]
+
+        # Update velocity and position
+        v[i] = (W * v[i]
+                + random.random() * c * (pbest[i] - x[i])
+                + random.random() * c * (gbest - x[i]))
+
+        x[i] += v[i]
+
+        # Update personal best
+        if f(x[i]) < f(pbest[i]):
+            pbest[i] = x[i]
+            stall[i] = 0
+        else:
+            stall[i] += 1
+
+        # Update global best
+        if f(pbest[i]) < f(gbest):
+            gbest = pbest[i]
+
+        # Increase level if particle stalls
+        if stall[i] >= MU + level[i]:
+            level[i] += 1
+            stall[i] = 0
+
+        # Regenerate particle if maximum level reached
+        if level[i] >= LMAX:
+            x[i] = random.uniform(-10, 10)
+            v[i] = random.uniform(-1, 1)
+            pbest[i] = x[i]
+            level[i] = 0
+            stall[i] = 0
+
+print("Best Solution:", gbest)
+print("Minimum Fitness:", f(gbest))
