@@ -1,0 +1,85 @@
+import random
+
+# Parameters
+N = 5
+POP_SIZE = 50
+ITERATIONS = 100
+W = 0.9
+C1 = 2.0
+C2 = 2.0
+
+# City distance matrix
+dist = [
+    [0, 10, 20, 30, 15],
+    [10, 0, 25, 15, 20],
+    [20, 25, 0, 30, 10],
+    [30, 15, 30, 0, 25],
+    [15, 20, 10, 25, 0]
+]
+
+# Cost, time and emission are proportional to distance
+def fitness(route):
+    d = sum(dist[route[i]][route[i+1]] for i in range(N-1))
+    d += dist[route[-1]][route[0]]
+
+    cost = d * 2
+    time = d * 1.5
+    emission = d * 0.5
+
+    return d + cost + time + emission
+
+# Initialize particles
+particles = [
+    [random.random() for _ in range(N)]
+    for _ in range(POP_SIZE)
+]
+
+velocity = [
+    [random.uniform(-1, 1) for _ in range(N)]
+    for _ in range(POP_SIZE)
+]
+
+pbest = [p[:] for p in particles]
+
+# Convert particle into route
+def decode(p):
+    return sorted(range(N), key=lambda i: p[i])
+
+gbest = min(particles, key=lambda p: fitness(decode(p)))
+
+# PSO Algorithm
+for iteration in range(ITERATIONS):
+
+    W = 0.9 - (0.5 * iteration / ITERATIONS)
+
+    for i in range(POP_SIZE):
+
+        route = decode(particles[i])
+
+        # Update Personal Best
+        if fitness(route) < fitness(decode(pbest[i])):
+            pbest[i] = particles[i][:]
+
+        # Update Global Best
+        if fitness(decode(pbest[i])) < fitness(decode(gbest)):
+            gbest = pbest[i][:]
+
+        # Update Velocity and Position
+        for j in range(N):
+            r1 = random.random()
+            r2 = random.random()
+
+            velocity[i][j] = (
+                W * velocity[i][j]
+                + C1 * r1 * (pbest[i][j] - particles[i][j])
+                + C2 * r2 * (gbest[j] - particles[i][j])
+            )
+
+            particles[i][j] += velocity[i][j]
+
+# Output
+best_route = decode(gbest)
+best_cost = fitness(best_route)
+
+print("Best Delivery Route:", best_route)
+print("Minimum Cost:", best_cost)
