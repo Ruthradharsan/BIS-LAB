@@ -1,0 +1,58 @@
+import random
+
+# Fitness Function
+def fitness(x):
+    return x * x
+
+# Parameters
+GRID_SIZE = 5
+ITERATIONS = 100
+LOW = -10
+HIGH = 10
+
+# Initialize Grid
+grid = [
+    [random.uniform(LOW, HIGH) for _ in range(GRID_SIZE)]
+    for _ in range(GRID_SIZE)
+]
+
+best = min((x for row in grid for x in row), key=fitness)
+
+# Parallel Cellular Algorithm
+for iteration in range(ITERATIONS):
+
+    new_grid = [[0] * GRID_SIZE for _ in range(GRID_SIZE)]
+
+    for i in range(GRID_SIZE):
+        for j in range(GRID_SIZE):
+
+            # Find neighboring cells
+            neighbors = []
+
+            for di, dj in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                ni, nj = i + di, j + dj
+
+                if 0 <= ni < GRID_SIZE and 0 <= nj < GRID_SIZE:
+                    neighbors.append(grid[ni][nj])
+
+            # Find best neighbor
+            local_best = min(neighbors, key=fitness)
+
+            # Update cell
+            x = grid[i][j]
+            new_x = x + random.random() * (local_best - x)
+
+            # Check constraints
+            new_x = max(LOW, min(HIGH, new_x))
+
+            new_grid[i][j] = new_x
+
+            # Update global best
+            if fitness(new_x) < fitness(best):
+                best = new_x
+
+    grid = new_grid
+
+# Output
+print("Optimal Solution:", round(best, 4))
+print("Minimum Fitness:", round(fitness(best), 4))
