@@ -1,0 +1,61 @@
+import random
+
+# Fitness Function
+def fitness(x):
+    return x * x
+
+# Parameters
+POP_SIZE = 20
+ITERATIONS = 100
+LOW = -10
+HIGH = 10
+
+# Initialize wolves
+wolves = [random.uniform(LOW, HIGH) for _ in range(POP_SIZE)]
+
+# GWO Algorithm
+for t in range(ITERATIONS):
+
+    # Sort wolves based on fitness
+    wolves.sort(key=fitness)
+
+    alpha = wolves[0]
+    beta = wolves[1]
+    delta = wolves[2]
+
+    a = 2 - 2 * t / ITERATIONS
+
+    new_wolves = []
+
+    for wolf in wolves:
+
+        # Alpha position
+        A1 = 2 * a * random.random() - a
+        C1 = 2 * random.random()
+        X1 = alpha - A1 * abs(C1 * alpha - wolf)
+
+        # Beta position
+        A2 = 2 * a * random.random() - a
+        C2 = 2 * random.random()
+        X2 = beta - A2 * abs(C2 * beta - wolf)
+
+        # Delta position
+        A3 = 2 * a * random.random() - a
+        C3 = 2 * random.random()
+        X3 = delta - A3 * abs(C3 * delta - wolf)
+
+        # Update wolf position
+        new_wolf = (X1 + X2 + X3) / 3
+
+        # Check constraints
+        new_wolf = max(LOW, min(HIGH, new_wolf))
+
+        new_wolves.append(new_wolf)
+
+    wolves = new_wolves
+
+# Find best solution
+best = min(wolves, key=fitness)
+
+print("Best Solution:", round(best, 4))
+print("Minimum Fitness:", round(fitness(best), 4))
